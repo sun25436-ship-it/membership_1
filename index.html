@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>포인트 멤버십</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#132436;
+    --navy-deep:#0b1826;
+    --teal:#3f6c63;
+    --gold:#c9a227;
+    --gold-soft:#e4c766;
+    --paper:#f3efe6;
+    --ink:#20242b;
+    --ink-soft:#5b6472;
+    --coral:#c1502e;
+    --line:#d9d3c4;
+    --pink:#ff4f9a;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:32px 16px 80px;
+  }
+  .app{width:100%;max-width:440px;}
+  h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:15px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:0 0 18px 4px;
+    font-weight:600;
+  }
+
+  /* ---- top bar ---- */
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+  .topbar h1{margin:0;}
+  .logout-btn{
+    border:1px solid var(--line); background:#fff; color:var(--ink-soft);
+    font-size:12px; font-weight:600; padding:7px 12px; border-radius:9px; cursor:pointer;
+  }
+  .logout-btn:hover{border-color:var(--coral); color:var(--coral);}
+
+  /* ---- login screen ---- */
+  .login-wrap{padding-top:24px;}
+  .login-title{
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:24px;
+    margin:0 0 6px 2px;
+  }
+  .login-sub{color:var(--ink-soft); font-size:13.5px; margin:0 0 26px 2px;}
+  .login-panel{
+    background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:22px;
+  }
+  .field label{
+    display:block; font-size:12px; color:var(--ink-soft); margin-bottom:6px; font-weight:500;
+  }
+  .field .input-row{
+    display:flex; align-items:center; border:1px solid var(--line); border-radius:11px;
+    padding:0 12px; background:var(--paper);
+  }
+  .field input{
+    border:none; background:transparent; outline:none;
+    font-family:'Inter',sans-serif; font-size:15px; font-weight:500;
+    padding:12px 0; width:100%; color:var(--ink);
+  }
+  .card-choice-label{
+    font-size:12px; color:var(--ink-soft); margin:18px 0 10px; font-weight:500;
+  }
+  .card-choices{display:flex; gap:12px; margin-bottom:20px;}
+
+  .login-mode-tabs{display:flex; gap:8px; margin-bottom:18px;}
+  .login-mode-tab{
+    flex:1; padding:10px 8px; border-radius:11px; border:1px solid var(--line);
+    background:#fff; text-align:center; font-size:13px; font-weight:600;
+    color:var(--ink-soft); cursor:pointer;
+  }
+  .login-mode-tab.active{background:var(--navy); color:#fff; border-color:var(--navy);}
+
+  .admin-account-row{
+    display:flex; align-items:center; justify-content:space-between;
+    border:1px solid var(--line); border-radius:13px; padding:14px; margin-bottom:10px; background:#fff;
+  }
+  .admin-account-row .a-id{font-weight:700; font-size:14px;}
+  .admin-account-row .a-badge{
+    display:inline-block; font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px; margin-left:6px;
+    vertical-align:middle;
+  }
+  .admin-account-row .a-badge.vip{background:#0d0d0d; color:#ffd400;}
+  .admin-account-row .a-badge.normal{background:#ffe3f0; color:var(--pink);}
+  .admin-account-row .a-nums{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-soft); margin-top:4px;}
+  .admin-account-row button{
+    padding:9px 14px; border-radius:9px; border:none; font-size:12.5px; font-weight:600;
+    cursor:pointer; background:var(--navy); color:#fff;
+  }
+  .admin-settings-panel{border:1px solid var(--coral); background:#fff6f2;}
+  .admin-settings-panel .field label{color:var(--coral);}
+  .btn.danger{background:var(--coral);}
+  .btn.danger:hover{background:#a5401f;}
+  .mini-card{
+    flex:1; border-radius:14px; padding:14px 14px 12px; cursor:pointer;
+    border:2px solid transparent; position:relative; transition:transform .12s ease, border-color .12s ease;
+  }
+  .mini-card:hover{transform:translateY(-2px);}
+  .mini-card.selected{border-color:var(--teal);}
+  .mini-card.vip{
+    background:linear-gradient(135deg,#0d0d0d,#1c1c1c);
+  }
+  .mini-card.normal{
+    background:#ffffff; border:2px solid var(--line);
+  }
+  .mini-card.normal.selected{border-color:var(--pink);}
+  .mini-card .mini-brand{
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:20px;
+  }
+  .mini-card.vip .mini-brand{color:#ffd400; letter-spacing:0.06em;}
+  .mini-card.normal .mini-brand{color:var(--pink);}
+  .mini-card .mini-sub{
+    font-size:10px; letter-spacing:0.1em; text-transform:uppercase; margin-top:6px;
+  }
+  .mini-card.vip .mini-sub{color:rgba(255,212,0,0.55);}
+  .mini-card.normal .mini-sub{color:#b9b2a0;}
+  .mini-check{
+    position:absolute; top:10px; right:10px; width:18px; height:18px; border-radius:50%;
+    border:1.5px solid rgba(255,255,255,0.4); display:flex; align-items:center; justify-content:center;
+    font-size:11px; color:transparent;
+  }
+  .mini-card.normal .mini-check{border-color:var(--line);}
+  .mini-card.selected .mini-check{background:var(--teal); border-color:var(--teal); color:#fff;}
+  .mini-card.normal.selected .mini-check{background:var(--pink); border-color:var(--pink);}
+
+  /* ---- membership card ---- */
+  .card{
+    position:relative;
+    border-radius:22px;
+    padding:26px 24px 22px;
+    overflow:hidden;
+    box-shadow:0 18px 40px -18px rgba(11,24,38,0.55);
+  }
+  .card.vip{
+    background:
+      radial-gradient(120% 140% at 100% 0%, rgba(255,212,0,0.10), transparent 55%),
+      linear-gradient(135deg, #0d0d0d 0%, #000 70%);
+    color:#f3efe6;
+  }
+  .card.normal{
+    background:
+      radial-gradient(120% 140% at 100% 0%, rgba(255,79,154,0.08), transparent 55%),
+      #ffffff;
+    color:var(--ink);
+    border:1px solid var(--line);
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    top:-40%; right:-30%;
+    width:220px; height:220px;
+    border-radius:50%;
+  }
+  .card.vip::before{border:1px solid rgba(255,212,0,0.18);}
+  .card.normal::before{border:1px solid rgba(255,79,154,0.16);}
+  .card::after{
+    content:"";
+    position:absolute;
+    top:-20%; right:-10%;
+    width:150px; height:150px;
+    border-radius:50%;
+  }
+  .card.vip::after{border:1px solid rgba(255,212,0,0.14);}
+  .card.normal::after{border:1px solid rgba(255,79,154,0.12);}
+  .card-top{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    position:relative; z-index:1;
+  }
+  .brand{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:20px;
+    letter-spacing:0.06em;
+  }
+  .card.vip .brand{color:#ffd400;}
+  .card.normal .brand{color:var(--pink);}
+  .brand span{display:block;font-size:10px;letter-spacing:0.18em;font-weight:500;margin-top:4px;}
+  .card.vip .brand span{color:rgba(243,239,230,0.55);}
+  .card.normal .brand span{color:var(--ink-soft);}
+  .chip{
+    width:34px;height:26px;border-radius:6px;
+    position:relative;
+  }
+  .card.vip .chip{background:linear-gradient(135deg,#e4c766,#a9822a);}
+  .card.normal .chip{background:linear-gradient(135deg,#ffd2e7,#ff9dc7);}
+  .chip::before{
+    content:"";position:absolute;inset:4px;
+    border:1px solid rgba(19,36,54,0.35);border-radius:3px;
+  }
+  .balances{
+    display:flex; gap:22px; margin-top:26px; position:relative; z-index:1;
+  }
+  .balance-block .label{
+    font-size:10px; letter-spacing:0.12em; text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .card.vip .balance-block .label{color:rgba(243,239,230,0.55);}
+  .card.normal .balance-block .label{color:var(--ink-soft);}
+  .balance-block .value{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600; font-size:22px; letter-spacing:0.01em;
+    font-variant-numeric:tabular-nums;
+  }
+  .balance-block .value small{font-size:12px;font-weight:500;margin-left:3px;}
+  .card.vip .balance-block .value small{color:rgba(243,239,230,0.6);}
+  .card.normal .balance-block .value small{color:var(--ink-soft);}
+
+  .stripe-row{
+    margin-top:22px; position:relative; z-index:1;
+  }
+  .stripe-label{
+    display:flex; justify-content:space-between;
+    font-size:10.5px; margin-bottom:6px;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .card.vip .stripe-label{color:rgba(243,239,230,0.6);}
+  .card.normal .stripe-label{color:var(--ink-soft);}
+  .stripe{
+    height:8px; border-radius:5px; overflow:hidden;
+  }
+  .card.vip .stripe{background:rgba(255,255,255,0.12);}
+  .card.normal .stripe{background:rgba(255,79,154,0.12);}
+  .stripe-fill{
+    height:100%; border-radius:5px;
+    transition:width .5s ease;
+  }
+  .card.vip .stripe-fill{background:linear-gradient(90deg,#c9a227,#ffd400);}
+  .card.normal .stripe-fill{background:linear-gradient(90deg,#ff8fc0,#ff4f9a);}
+  .card-id{
+    margin-top:20px; font-family:'IBM Plex Mono',monospace;
+    font-size:12px; letter-spacing:0.14em;
+    position:relative; z-index:1;
+  }
+  .card.vip .card-id{color:rgba(243,239,230,0.45);}
+  .card.normal .card-id{color:#b9b2a0;}
+
+  /* ---- sections ---- */
+  section{margin-top:26px;}
+  .section-head{
+    display:flex; align-items:baseline; justify-content:space-between;
+    margin-bottom:12px;
+  }
+  .section-head h2{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:16px; margin:0; font-weight:600;
+  }
+  .section-head .hint{font-size:11.5px;color:var(--ink-soft);}
+
+  .panel{
+    background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px;
+  }
+
+  .method-tabs{
+    display:flex; gap:8px; margin-bottom:14px;
+  }
+  .method-tab{
+    flex:1; padding:10px 8px; border-radius:11px; border:1px solid var(--line);
+    background:var(--paper); text-align:center; font-size:13px; font-weight:600;
+    color:var(--ink-soft); cursor:pointer; transition:all .15s ease;
+  }
+  .method-tab.active{
+    background:var(--navy); color:#fff; border-color:var(--navy);
+  }
+
+  .field{margin-bottom:12px;}
+  .field .unit{font-size:13px; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace;}
+  .field input[type=number]{font-family:'IBM Plex Mono',monospace; font-size:16px; font-weight:600;}
+  .quick-amounts{display:flex; gap:8px; margin-bottom:14px;}
+  .quick-amounts button{
+    flex:1; padding:8px 0; border-radius:9px; border:1px solid var(--line);
+    background:#fff; font-size:12.5px; font-weight:600; color:var(--ink);
+    cursor:pointer; font-family:'IBM Plex Mono',monospace;
+  }
+  .quick-amounts button:hover{border-color:var(--teal); color:var(--teal);}
+
+  .btn{
+    width:100%; padding:13px 0; border:none; border-radius:12px;
+    background:var(--navy); color:#fff; font-weight:600; font-size:14.5px;
+    cursor:pointer; font-family:'Inter',sans-serif; transition:background .15s ease;
+  }
+  .btn:hover{background:var(--navy-deep);}
+  .btn.spend{background:var(--teal);}
+  .btn.spend:hover{background:#33564f;}
+  .btn:disabled{background:#d9d3c4; color:#9a9384; cursor:not-allowed;}
+
+  .msg{
+    font-size:12.5px; margin-top:10px; padding:9px 12px; border-radius:9px;
+    display:none;
+  }
+  .msg.show{display:block;}
+  .msg.err{background:#fbe9e3; color:var(--coral);}
+  .msg.ok{background:#e8f0ec; color:#2c5a4b;}
+
+  /* gifticon */
+  .gift-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px; border:1px dashed var(--line); border-radius:13px;
+    background:var(--paper); margin-bottom:12px;
+  }
+  .gift-row .g-info .g-title{font-weight:600; font-size:13.5px;}
+  .gift-row .g-info .g-cost{font-size:11.5px; color:var(--ink-soft); margin-top:2px; font-family:'IBM Plex Mono',monospace;}
+  .gift-row button{
+    padding:9px 14px; border-radius:9px; border:none; font-size:12.5px; font-weight:600;
+    cursor:pointer;
+  }
+
+  .gift-list-item{
+    border:1px solid var(--line); border-radius:13px; padding:12px 14px; margin-bottom:10px;
+    background:#fff;
+  }
+  .gift-list-item .g-top{display:flex; justify-content:space-between; font-size:13px; font-weight:600;}
+  .gift-list-item .g-code{
+    font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:0.06em;
+    color:var(--teal); margin-top:4px;
+  }
+  .gift-list-item .g-date{font-size:11px; color:var(--ink-soft); margin-top:3px;}
+  .gift-list-item.used{opacity:0.5;}
+  .gift-list-item .g-bottom{display:flex; justify-content:space-between; align-items:flex-end; margin-top:8px;}
+  .gift-list-item .use-btn{
+    padding:8px 14px; border-radius:9px; border:none; font-size:12px; font-weight:600;
+    cursor:pointer; background:var(--teal); color:#fff;
+  }
+  .gift-list-item .used-badge{
+    font-size:11.5px; font-weight:600; color:var(--ink-soft);
+    background:var(--paper); padding:6px 10px; border-radius:8px;
+  }
+
+  .history-item{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:11px 0; border-bottom:1px solid var(--line); font-size:13px;
+  }
+  .history-item:last-child{border-bottom:none;}
+  .history-item .h-left .h-title{font-weight:600;}
+  .history-item .h-left .h-date{font-size:11px; color:var(--ink-soft); margin-top:2px;}
+  .history-item .h-right{font-family:'IBM Plex Mono',monospace; font-weight:600; text-align:right;}
+  .history-item .h-right.plus{color:#2c5a4b;}
+  .history-item .h-right.minus{color:var(--coral);}
+  .history-item .h-right .h-sub{display:block; font-size:11px; color:var(--ink-soft); font-weight:500;}
+
+  .empty{
+    text-align:center; padding:24px 0; color:var(--ink-soft); font-size:13px;
+  }
+  .loading{
+    text-align:center; padding:40px 0; color:var(--ink-soft); font-size:13px;
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="loading">불러오는 중…</div>
+</div>
+
+<script>
+const SESSION_KEY = 'membership:session';
+const POINT_UNIT = 1000;     // 1000원당 1포인트
+const REDEEM_POINTS = 500;   // 500포인트
+const REDEEM_VALUE = 5000;   // 5000원 기프티콘
+
+let view = 'login';        // 'login' | 'app'
+let currentUser = null;    // 로그인한 아이디
+let state = null;          // 로그인한 계정의 데이터
+let payMethod = 'balance'; // 'balance' | 'points' | 'phone'
+let selectedCardType = 'vip'; // 로그인 화면에서 선택 중인 카드
+let loginMode = 'user'; // 로그인 화면 탭: 'user' | 'admin'
+const ADMIN_PASSWORD = '1247';
+const ACCOUNT_PREFIX = 'membership:account:';
+
+function accountKey(username){ return ACCOUNT_PREFIX + username; }
+function listAllAccounts(){
+  const out = [];
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const key = localStorage.key(i);
+      if(key && key.startsWith(ACCOUNT_PREFIX)){
+        const username = key.slice(ACCOUNT_PREFIX.length);
+        try{
+          const data = JSON.parse(localStorage.getItem(key));
+          out.push({ username, ...data });
+        }catch(e){}
+      }
+    }
+  }catch(e){}
+  return out.sort((a,b)=> a.username.localeCompare(b.username));
+}
+function fmt(n){ return Number(n).toLocaleString('ko-KR'); }
+function nowStr(){
+  const d = new Date();
+  return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+function genCode(){
+  const s = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  for(let i=0;i<10;i++){ out += s[Math.floor(Math.random()*s.length)]; if(i===3||i===7) out += '-'; }
+  return out;
+}
+
+async function loadAccount(username){
+  try{
+    const raw = localStorage.getItem(accountKey(username));
+    if(raw) return JSON.parse(raw);
+  }catch(e){ /* 최초 로그인: 계정 없음 */ }
+  return { cardType:'vip', balance:0, points:0, gifticons:[], history:[] };
+}
+
+async function saveState(){
+  try{
+    localStorage.setItem(accountKey(currentUser), JSON.stringify(state));
+  }catch(e){
+    console.error('저장 실패', e);
+  }
+}
+
+async function saveSession(username){
+  try{ localStorage.setItem(SESSION_KEY, username); }catch(e){}
+}
+
+/* ================= 로그인 화면 ================= */
+function renderLogin(prefillName){
+  document.getElementById('app').innerHTML = `
+    <div class="login-wrap">
+      <div class="login-title">멤버십 로그인</div>
+      <div class="login-sub">${loginMode==='admin' ? '관리자 비밀번호를 입력하세요' : '아이디를 입력하고 카드를 선택하세요'}</div>
+      <div class="login-panel">
+        <div class="login-mode-tabs">
+          <div class="login-mode-tab ${loginMode==='user'?'active':''}" data-mode="user">일반 로그인</div>
+          <div class="login-mode-tab ${loginMode==='admin'?'active':''}" data-mode="admin">관리자 로그인</div>
+        </div>
+
+        ${loginMode === 'user' ? `
+          <div class="field">
+            <label>아이디</label>
+            <div class="input-row">
+              <input type="text" id="loginId" placeholder="아이디를 입력하세요" value="${prefillName ? prefillName.replace(/"/g,'') : ''}">
+            </div>
+          </div>
+
+          <div class="card-choice-label">카드 선택</div>
+          <div class="card-choices">
+            <div class="mini-card vip ${selectedCardType==='vip' ? 'selected' : ''}" data-card="vip">
+              <div class="mini-check">✓</div>
+              <div class="mini-brand">VIP</div>
+              <div class="mini-sub">Black Card</div>
+            </div>
+            <div class="mini-card normal ${selectedCardType==='normal' ? 'selected' : ''}" data-card="normal">
+              <div class="mini-check">✓</div>
+              <div class="mini-brand">h</div>
+              <div class="mini-sub">Basic Card</div>
+            </div>
+          </div>
+
+          <button class="btn" id="loginBtn">로그인</button>
+        ` : `
+          <div class="field">
+            <label>관리자 비밀번호</label>
+            <div class="input-row">
+              <input type="password" id="adminPw" placeholder="비밀번호를 입력하세요">
+            </div>
+          </div>
+          <button class="btn" id="adminLoginBtn">관리자 로그인</button>
+        `}
+        <div class="msg" id="loginMsg"></div>
+      </div>
+    </div>
+  `;
+
+  document.querySelectorAll('.login-mode-tab').forEach(el=>{
+    el.addEventListener('click', ()=>{ loginMode = el.dataset.mode; renderLogin(prefillName); });
+  });
+
+  if(loginMode === 'user'){
+    document.querySelectorAll('.mini-card').forEach(el=>{
+      el.addEventListener('click', ()=>{
+        selectedCardType = el.dataset.card;
+        renderLogin(document.getElementById('loginId').value);
+      });
+    });
+    document.getElementById('loginBtn').addEventListener('click', handleLogin);
+  }else{
+    document.getElementById('adminLoginBtn').addEventListener('click', handleAdminLogin);
+  }
+}
+
+function handleAdminLogin(){
+  const pw = document.getElementById('adminPw').value;
+  if(pw !== ADMIN_PASSWORD){
+    const el = document.getElementById('loginMsg');
+    el.textContent = '비밀번호가 올바르지 않아요.';
+    el.className = 'msg show err';
+    return;
+  }
+  view = 'admin-list';
+  render();
+}
+
+async function handleLogin(){
+  const idInput = document.getElementById('loginId');
+  const username = idInput.value.trim();
+  if(!username){
+    const el = document.getElementById('loginMsg');
+    el.textContent = '아이디를 입력해주세요.';
+    el.className = 'msg show err';
+    return;
+  }
+
+  currentUser = username;
+  state = await loadAccount(username);
+  // 계정이 이미 있으면 기존에 저장된 카드로, 신규 계정이면 이번에 고른 카드로
+  if(!state.cardType) state.cardType = selectedCardType;
+  if(!state.hasOwnProperty('_cardChosen')){
+    state.cardType = selectedCardType;
+  }
+  await saveState();
+  await saveSession(username);
+  view = 'app';
+  render();
+}
+
+function handleLogout(){
+  view = 'login';
+  loginMode = 'user';
+  currentUser = null;
+  state = null;
+  renderLogin();
+}
+
+/* ================= 관리자: 계정 목록 화면 ================= */
+function renderAdminList(){
+  const accounts = listAllAccounts();
+  const rows = accounts.length
+    ? accounts.map(a => `
+      <div class="admin-account-row">
+        <div>
+          <span class="a-id">${a.username}</span>
+          <span class="a-badge ${a.cardType==='normal' ? 'normal' : 'vip'}">${a.cardType==='normal' ? 'h' : 'VIP'}</span>
+          <div class="a-nums">잔액 ${fmt(a.balance||0)}원 · 포인트 ${fmt(a.points||0)}P</div>
+        </div>
+        <button data-user="${a.username}">관리하기</button>
+      </div>
+    `).join('')
+    : `<div class="empty">아직 가입된 계정이 없어요</div>`;
+
+  document.getElementById('app').innerHTML = `
+    <div class="topbar">
+      <h1>관리자 · 계정 목록</h1>
+      <button class="logout-btn" id="logoutBtn">로그아웃</button>
+    </div>
+    <div class="panel">
+      ${rows}
+    </div>
+  `;
+
+  document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+  document.querySelectorAll('.admin-account-row button').forEach(btn=>{
+    btn.addEventListener('click', ()=> handleManageAccount(btn.dataset.user));
+  });
+}
+
+async function handleManageAccount(username){
+  currentUser = username;
+  state = await loadAccount(username);
+  view = 'admin-manage';
+  render();
+}
+
+/* ================= 메인 앱 화면 ================= */
+function render(){
+  if(view === 'login'){ renderLogin(); return; }
+  if(view === 'admin-list'){ renderAdminList(); return; }
+
+  const isAdmin = view === 'admin-manage';
+  const inCycle = state.points % REDEEM_POINTS;
+  const remain = state.points >= REDEEM_POINTS ? 0 : REDEEM_POINTS - state.points;
+  const canRedeem = state.points >= REDEEM_POINTS;
+  const cardType = state.cardType === 'normal' ? 'normal' : 'vip';
+
+  const historyHtml = state.history.length
+    ? state.history.slice().reverse().map(h => `
+      <div class="history-item">
+        <div class="h-left">
+          <div class="h-title">${h.title}</div>
+          <div class="h-date">${h.date}</div>
+        </div>
+        <div class="h-right ${h.sign}">
+          ${h.sign === 'plus' ? '+' : '−'}${fmt(h.amount)}원
+          ${h.pointDelta ? `<span class="h-sub">포인트 ${h.pointDelta > 0 ? '+' : ''}${h.pointDelta}P</span>` : ''}
+        </div>
+      </div>
+    `).join('')
+    : `<div class="empty">아직 내역이 없어요</div>`;
+
+  const gifticonListHtml = state.gifticons.length
+    ? state.gifticons.slice().reverse().map(g => `
+      <div class="gift-list-item ${g.used ? 'used' : ''}">
+        <div class="g-top"><span>${g.title}</span><span>${fmt(g.value)}원권</span></div>
+        <div class="g-code">${g.code}</div>
+        <div class="g-date">발급일 ${g.date}</div>
+        <div class="g-bottom">
+          ${g.used
+            ? `<span class="g-date">사용일 ${g.usedDate}</span><span class="used-badge">사용완료</span>`
+            : `<span></span><button class="use-btn" data-code="${g.code}">사용하기</button>`
+          }
+        </div>
+      </div>
+    `).join('')
+    : `<div class="empty">보유한 기프티콘이 없어요</div>`;
+
+  document.getElementById('app').innerHTML = `
+    <div class="topbar">
+      <h1>${isAdmin ? `${currentUser}님 계정 관리 (관리자)` : `${currentUser}님의 멤버십`}</h1>
+      ${isAdmin
+        ? `<div style="display:flex;gap:6px;"><button class="logout-btn" id="backToListBtn">목록으로</button><button class="logout-btn" id="logoutBtn">로그아웃</button></div>`
+        : `<button class="logout-btn" id="logoutBtn">로그아웃</button>`
+      }
+    </div>
+
+    <div class="card ${cardType}">
+      <div class="card-top">
+        <div class="brand">${cardType==='vip' ? 'VIP' : 'h'}<span>${cardType==='vip' ? 'BLACK MEMBERSHIP' : 'BASIC MEMBERSHIP'}</span></div>
+        <div class="chip"></div>
+      </div>
+      <div class="balances">
+        <div class="balance-block">
+          <div class="label">보유 잔액</div>
+          <div class="value">${fmt(state.balance)}<small>원</small></div>
+        </div>
+        <div class="balance-block">
+          <div class="label">보유 포인트</div>
+          <div class="value">${fmt(state.points)}<small>P</small></div>
+        </div>
+      </div>
+      <div class="stripe-row">
+        <div class="stripe-label">
+          <span>${canRedeem ? '5,000원 기프티콘 교환 가능' : `기프티콘까지 ${fmt(remain)}P`}</span>
+          <span>${Math.min(state.points,REDEEM_POINTS)}/${REDEEM_POINTS}P</span>
+        </div>
+        <div class="stripe"><div class="stripe-fill" style="width:${Math.min(100,(Math.min(state.points,REDEEM_POINTS)/REDEEM_POINTS)*100)}%"></div></div>
+      </div>
+      <div class="card-id">1000원 결제당 1P 적립</div>
+    </div>
+
+    ${isAdmin ? `
+    <section>
+      <div class="section-head">
+        <h2>관리자 설정</h2>
+        <span class="hint">이 계정의 잔액을 직접 조정해요</span>
+      </div>
+      <div class="panel admin-settings-panel">
+        <div class="card-choice-label" style="color:var(--coral);">카드 종류 변경</div>
+        <div class="card-choices" style="margin-bottom:16px;">
+          <div class="mini-card vip ${state.cardType!=='normal' ? 'selected' : ''}" data-admincard="vip">
+            <div class="mini-check">✓</div>
+            <div class="mini-brand">VIP</div>
+            <div class="mini-sub">Black Card</div>
+          </div>
+          <div class="mini-card normal ${state.cardType==='normal' ? 'selected' : ''}" data-admincard="normal">
+            <div class="mini-check">✓</div>
+            <div class="mini-brand">h</div>
+            <div class="mini-sub">Basic Card</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>잔액 직접 설정 (원)</label>
+          <div class="input-row">
+            <input type="number" id="adminBalanceInput" min="0" step="1000" placeholder="설정할 잔액을 입력하세요" value="${state.balance}">
+            <span class="unit">원</span>
+          </div>
+        </div>
+        <button class="btn" id="adminSetBalanceBtn" style="margin-bottom:10px;">잔액 적용</button>
+        <button class="btn danger" id="adminClearBalanceBtn">잔액 전액 차감 (0원으로)</button>
+        <div class="msg" id="adminMsg"></div>
+      </div>
+    </section>
+    ` : ''}
+
+    <section>
+      <div class="section-head">
+        <h2>충전하기</h2>
+        <span class="hint">잔액에 돈을 더해요</span>
+      </div>
+      <div class="panel">
+        <div class="field">
+          <label>충전 금액</label>
+          <div class="input-row">
+            <input type="number" id="topupInput" min="0" step="1000" placeholder="충전할 금액을 입력하세요">
+            <span class="unit">원</span>
+          </div>
+        </div>
+        <div class="quick-amounts">
+          <button data-topup="10000">10,000</button>
+          <button data-topup="30000">30,000</button>
+          <button data-topup="50000">50,000</button>
+          <button data-topup="100000">100,000</button>
+        </div>
+        <button class="btn" id="topupBtn">충전하기</button>
+        <div class="msg" id="topupMsg"></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>결제하기</h2>
+        <span class="hint">1,000원당 1P</span>
+      </div>
+      <div class="panel">
+        <div class="method-tabs">
+          <div class="method-tab ${payMethod==='balance'?'active':''}" data-method="balance">잔액 결제</div>
+          <div class="method-tab ${payMethod==='points'?'active':''}" data-method="points">포인트 결제</div>
+          <div class="method-tab ${payMethod==='phone'?'active':''}" data-method="phone">휴대폰 결제</div>
+        </div>
+        <div class="field">
+          <label>결제 금액 (직접 입력)</label>
+          <div class="input-row">
+            <input type="number" id="payInput" min="0" step="1000" placeholder="결제할 금액을 입력하세요">
+            <span class="unit">원</span>
+          </div>
+        </div>
+        ${payMethod==='balance'
+          ? `<div class="msg show" style="background:#eef2f5;color:#3f5a6e;">결제 금액만큼 보유 잔액에서 차감되고, 1,000원당 1P가 적립돼요.</div>`
+          : payMethod==='points'
+          ? `<div class="msg show" style="background:#eef2f5;color:#3f5a6e;">1,000원당 1P가 사용돼요. 보유 포인트 ${fmt(state.points)}P (최대 ${fmt(state.points*POINT_UNIT)}원 결제 가능)</div>`
+          : `<div class="msg show" style="background:#eef2f5;color:#3f5a6e;">잔액은 그대로 두고, 휴대폰 요금으로 결제돼요. 1,000원당 1P가 적립돼요.</div>`
+        }
+        <button class="btn spend" id="payBtn" style="margin-top:12px;">${payMethod==='phone' ? '휴대폰으로 결제하기' : payMethod==='points' ? '포인트로 결제하기' : '잔액으로 결제하기'}</button>
+        <div class="msg" id="payMsg"></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>기프티콘 교환</h2>
+        <span class="hint">500P → 5,000원권</span>
+      </div>
+      <div class="panel">
+        <div class="gift-row">
+          <div class="g-info">
+            <div class="g-title">5,000원 모바일 상품권</div>
+            <div class="g-cost">500P 사용</div>
+          </div>
+          <button id="redeemBtn" style="${canRedeem ? 'background:linear-gradient(135deg,#c9a227,#a9822a);color:#20242b;' : 'background:#e5e0d4;color:#9a9384;cursor:not-allowed;'}" ${canRedeem ? '' : 'disabled'}>
+            ${canRedeem ? '교환하기' : '포인트 부족'}
+          </button>
+        </div>
+        <div class="msg" id="redeemMsg"></div>
+        ${gifticonListHtml}
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>이용 내역</h2>
+      </div>
+      <div class="panel">
+        ${historyHtml}
+      </div>
+    </section>
+  `;
+
+  document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+  if(isAdmin){
+    document.getElementById('backToListBtn').addEventListener('click', ()=>{ view='admin-list'; render(); });
+    document.getElementById('adminSetBalanceBtn').addEventListener('click', handleAdminSetBalance);
+    document.getElementById('adminClearBalanceBtn').addEventListener('click', handleAdminClearBalance);
+    document.querySelectorAll('[data-admincard]').forEach(el=>{
+      el.addEventListener('click', ()=> handleAdminSetCard(el.dataset.admincard));
+    });
+  }
+  document.querySelectorAll('.method-tab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{ payMethod = tab.dataset.method; render(); });
+  });
+  document.querySelectorAll('.quick-amounts button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.getElementById('topupInput').value = btn.dataset.topup;
+    });
+  });
+  document.getElementById('topupBtn').addEventListener('click', handleTopup);
+  document.getElementById('payBtn').addEventListener('click', handlePay);
+  document.getElementById('redeemBtn').addEventListener('click', handleRedeem);
+  document.querySelectorAll('.use-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=> handleUseGifticon(btn.dataset.code));
+  });
+}
+
+async function handleAdminSetCard(cardType){
+  if(state.cardType === cardType) return;
+  state.cardType = cardType;
+  await saveState();
+  render();
+  showMsg('adminMsg', `카드가 ${cardType==='normal' ? '일반(h) 카드' : 'VIP 카드'}로 변경됐어요.`, true);
+}
+
+async function handleAdminSetBalance(){
+  const raw = document.getElementById('adminBalanceInput').value;
+  const amount = Number(raw);
+  if(raw === '' || isNaN(amount) || amount < 0){
+    showMsg('adminMsg', '올바른 금액을 입력해주세요.', false);
+    return;
+  }
+  const before = state.balance;
+  state.balance = amount;
+  state.history.push({
+    title: '관리자 잔액 조정',
+    date: nowStr(),
+    amount: Math.abs(amount - before),
+    sign: amount >= before ? 'plus' : 'minus',
+    pointDelta: 0
+  });
+  await saveState();
+  render();
+  showMsg('adminMsg', `잔액을 ${fmt(amount)}원으로 설정했어요.`, true);
+}
+
+async function handleAdminClearBalance(){
+  if(state.balance === 0){
+    showMsg('adminMsg', '이미 잔액이 0원이에요.', false);
+    return;
+  }
+  const before = state.balance;
+  state.balance = 0;
+  state.history.push({
+    title: '관리자 잔액 차감 (초기화)',
+    date: nowStr(),
+    amount: before,
+    sign: 'minus',
+    pointDelta: 0
+  });
+  await saveState();
+  render();
+  showMsg('adminMsg', '잔액을 0원으로 초기화했어요.', true);
+}
+
+function showMsg(id, text, ok){
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'msg show ' + (ok ? 'ok' : 'err');
+  setTimeout(()=>{ el.classList.remove('show'); }, 3200);
+}
+
+// 충전: 잔액만 증가 (포인트 없음)
+async function handleTopup(){
+  const raw = document.getElementById('topupInput').value;
+  const amount = Number(raw);
+
+  if(!raw || isNaN(amount) || amount <= 0){
+    showMsg('topupMsg', '충전 금액을 입력해주세요.', false);
+    return;
+  }
+
+  state.balance += amount;
+  state.history.push({
+    title: '잔액 충전',
+    date: nowStr(),
+    amount: amount,
+    sign: 'plus',
+    pointDelta: 0
+  });
+  await saveState();
+  document.getElementById('topupInput').value = '';
+  render();
+  showMsg('topupMsg', `${fmt(amount)}원 충전 완료`, true);
+}
+
+// 결제: 잔액 결제는 잔액 차감(+포인트 적립), 포인트 결제는 포인트 차감(적립 없음), 휴대폰 결제는 잔액 그대로(+포인트 적립)
+async function handlePay(){
+  const raw = document.getElementById('payInput').value;
+  const amount = Number(raw);
+
+  if(!raw || isNaN(amount) || amount <= 0){
+    showMsg('payMsg', '결제 금액을 입력해주세요.', false);
+    return;
+  }
+
+  if(payMethod === 'balance' && amount > state.balance){
+    showMsg('payMsg', `잔액이 부족해요. (보유 잔액 ${fmt(state.balance)}원)`, false);
+    return;
+  }
+
+  if(payMethod === 'points'){
+    if(amount % POINT_UNIT !== 0){
+      showMsg('payMsg', `포인트 결제는 ${fmt(POINT_UNIT)}원 단위로만 가능해요.`, false);
+      return;
+    }
+    const needed = amount / POINT_UNIT;
+    if(needed > state.points){
+      showMsg('payMsg', `포인트가 부족해요. (보유 포인트 ${fmt(state.points)}P, 필요 ${fmt(needed)}P)`, false);
+      return;
+    }
+    state.points -= needed;
+    state.history.push({
+      title: '포인트 결제',
+      date: nowStr(),
+      amount: amount,
+      sign: 'minus',
+      pointDelta: -needed
+    });
+    await saveState();
+    document.getElementById('payInput').value = '';
+    render();
+    showMsg('payMsg', `${fmt(amount)}원 결제 완료 · ${needed}P 사용`, true);
+    return;
+  }
+
+  const earned = Math.floor(amount / POINT_UNIT);
+
+  if(payMethod === 'balance'){
+    state.balance -= amount;
+  }
+  state.points += earned;
+
+  state.history.push({
+    title: payMethod === 'phone' ? '휴대폰 결제' : '잔액 결제',
+    date: nowStr(),
+    amount: amount,
+    sign: 'minus',
+    pointDelta: earned
+  });
+
+  await saveState();
+  document.getElementById('payInput').value = '';
+  render();
+  showMsg('payMsg', `${fmt(amount)}원 결제 완료 · ${earned}P 적립`, true);
+}
+
+async function handleUseGifticon(code){
+  const gift = state.gifticons.find(g => g.code === code);
+  if(!gift || gift.used) return;
+  gift.used = true;
+  gift.usedDate = nowStr();
+  await saveState();
+  render();
+  showMsg('redeemMsg', `${fmt(gift.value)}원권을 사용 처리했어요.`, true);
+}
+
+async function handleRedeem(){
+  if(state.points < REDEEM_POINTS) return;
+  state.points -= REDEEM_POINTS;
+  const gift = {
+    title: '5,000원 모바일 상품권',
+    value: REDEEM_VALUE,
+    code: genCode(),
+    date: nowStr()
+  };
+  state.gifticons.push(gift);
+  state.history.push({
+    title: '기프티콘 교환 (5,000원권)',
+    date: nowStr(),
+    amount: REDEEM_POINTS,
+    sign: 'minus',
+    pointDelta: -REDEEM_POINTS
+  });
+  await saveState();
+  render();
+  showMsg('redeemMsg', '기프티콘 교환 완료! 아래 목록에서 코드를 확인하세요.', true);
+}
+
+(async function init(){
+  let lastUser = null;
+  try{
+    lastUser = localStorage.getItem(SESSION_KEY);
+  }catch(e){}
+
+  if(lastUser){
+    currentUser = lastUser;
+    state = await loadAccount(lastUser);
+    view = 'app';
+    render();
+  }else{
+    renderLogin();
+  }
+})();
+</script>
+</body>
+</html>
